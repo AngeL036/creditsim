@@ -6,25 +6,33 @@ def calcular_tabla_amortizacion(
         tasa_anual:float,
         plazo_meses: int
 ):
-    tasa_mensual = tasa_anual / 12 /100
-    pago = monto * (
-        tasa_anual * (1 + tasa_mensual) ** plazo_meses
-    ) / (( 1 + tasa_mensual) ** plazo_meses -1)
+    tabla_amortizacion = []
+    tasa_mensual = (tasa_anual / 100) / 12
 
-    saldo = monto
-    tabla = []
+    cuota_fija = monto * ((tasa_mensual) / (1 - (1 + tasa_mensual)**(-plazo_meses)))
+    
+    capital_pendiente = monto
+    capital_acumulado = 0
 
-    for mes in range(1, plazo_meses  + 1):
-        interes = saldo * tasa_mensual
-        amortizacion = pago - interes
-        saldo -= amortizacion
-
-        tabla.append({
-            "mes": mes,
-            "pago": round(pago, 2),
+    for periodo in  range (1,plazo_meses +1):
+        interes = capital_pendiente * tasa_mensual
+        amortizacion =  cuota_fija - interes
+        capital_acumulado  += amortizacion
+        capital_pendiente -= amortizacion
+        tabla_amortizacion.append({
+            "periodo": periodo,
+            "cuota": round(cuota_fija, 2),
             "interes": round(interes, 2),
             "amortizacion": round(amortizacion, 2),
-            "saldo": round(max(saldo, 0), 2)
+            "capital_acumulado": round(capital_acumulado, 2),
+            "capital_pendiente": round(capital_pendiente, 2)
+
         })
+
+        
     
-    return tabla
+     
+    
+    
+    return tabla_amortizacion
+

@@ -1,7 +1,7 @@
 # =====================
 # Python
 # =====================
-__pycache__/
+**__pycache__/
 *.py[cod]
 *.pyo
 *.pyd
@@ -10,7 +10,6 @@ __pycache__/
 # Virtual environment
 # =====================
 venv/
-.env/
 
 # =====================
 # Environment variables
@@ -45,3 +44,8 @@ Thumbs.db
 # FastAPI / Uvicorn
 # =====================
 *.pid
+
+# =====================
+# Testing
+# =====================
+.pytest_cache/
