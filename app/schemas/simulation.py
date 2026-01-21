@@ -3,9 +3,9 @@ from typing import List
 
 
 class SimulationRequets(BaseModel):
-    monto:float 
-    tasa_anual:float
-    plazo_meses:int 
+    monto:float = Field(..., gt=0, description="Monto mayor a 0")
+    tasa_anual:float = Field(..., gt=0, description="Tasa anual mayor a 0")
+    plazo_meses:int = Field(..., gt=0, description="meses mayor a 0")
 
 class AmortizationRow(BaseModel):
     periodo:int

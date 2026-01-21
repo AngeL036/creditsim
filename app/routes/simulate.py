@@ -7,6 +7,10 @@ from app.services.amortization_service import calcular_tabla_amortizacion
 from app.services.scoring import mock
 from app.models.simulation import Simulation
 
+from fastapi.responses import StreamingResponse
+import pandas as pd
+from io import BytesIO
+
 router = APIRouter(prefix="/simulate", tags=["simulation"])
 
 @router.post("",response_model=SimulationResponse)
@@ -16,17 +20,6 @@ def create_simulation(
     db:Session = Depends(get_db)
     ):
 
-    ##validaciones 
-    if data.monto <=0:
-        print("El monto debe ser mayor  a 0")
-        raise HTTPException(status_code=400, detail="El monto debe ser mayor  a 0")
-    if data.tasa_anual <= 0:
-        print("La tasa tiene que ser mayor  a 0")
-        raise HTTPException(status_code=400, detail="La tasa tiene que ser mayor  a 0")
-    if data.plazo_meses <= 0:
-        print("El plazo debe ser mayor a 0")
-        raise HTTPException(status_code=400, detail="El plazo debe ser mayor a 0")
-    
     amortization_table = calcular_tabla_amortizacion(
         monto=data.monto,
         tasa_anual=data.tasa_anual,
@@ -53,3 +46,28 @@ def create_simulation(
         "plazo_meses": data.plazo_meses,
         "tabla": amortization_table
     }
+@router.get("/{id}/excel")
+def dowload_excel(id:int,db: Session = Depends(get_db)):
+    simulation = db.get(Simulation,id)
+
+    if not simulation:
+        raise HTTPException(status_code=404, detail="No encontrada")
+    
+    amortization_table = calcular_tabla_amortizacion(
+        monto=simulation.monto,
+        tasa_anual=simulation.tasa_anual,
+        plazo_meses=simulation.plazo_meses
+    )
+    df = pd.DataFrame(amortization_table)
+
+    output = BytesIO()
+    df.to_excel(output, index= False,engine="openpyxl")
+    output.seek(0)
+
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f"attachment; filename=simulacion_{id}.xlsx"
+        }
+    )
